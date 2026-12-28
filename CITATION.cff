@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: "TLA-J: A Deterministic Execution Control Layer for Autonomous Agents (Reference Kernel)"
+message: "If you use TLA-J, its formal grammar, verifier, or Execution Control Layer in your research, please cite this repository and the companion paper."
+type: software
+version: "0.1.0"
+date-released: "2026-12-28"
+repository-code: "https://github.com/YRKothale/tla-j"
+url: "https://github.com/YRKothale/tla-j"
+authors:
+  - family-names: "Kothale"
+    given-names: "Yogesh R."
+    affiliation: "Independent Research"
+keywords:
+  - "formal methods"
+  - "TLA+"
+  - "vericoding"
+  - "SMT"
+  - "autonomous agents"
+  - "runtime verification"
+  - "Model Context Protocol"
+preferred-citation:
+  type: article
+  title: "Vericoding over Vibecoding: A Deterministic Execution Control Layer for Autonomous Agents using TLA-J"
+  authors:
+    - family-names: "Kothale"
+      given-names: "Yogesh R."
+  year: 2026
+  notes: "Preprint manuscript (arXiv forthcoming)"

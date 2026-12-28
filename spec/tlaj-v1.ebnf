@@ -1,0 +1,79 @@
+(* TLA-J v1.0 Canonical Grammar — Unambiguous, Non-Left-Recursive (LL(1)/XGrammar-safe) *)
+
+<specification>    ::= <schema_block> <properties_block> <actions_block> <eof>
+
+(* --- Schema Block --- *)
+<schema_block>     ::= "schema:" <newline> <constants_sub>? <domains_sub>? <vars_sub>
+<constants_sub>    ::= <indent> "constants:" <newline> <const_decl>+
+<const_decl>       ::= <indent2> <identifier> ":" "int" "=" <signed_int> <newline>
+<domains_sub>      ::= <indent> "domains:" <newline> <domain_decl>+
+<domain_decl>      ::= <indent2> <identifier> ":" <enum_type> <newline>
+<vars_sub>         ::= <indent> "vars:" <newline> <var_decl>+
+<var_decl>         ::= <indent2> <identifier> ":" <bounded_type> "=" <init_expr> <newline>
+
+<bounded_type>     ::= <scalar_type>
+                     | "set" "[" <scalar_type> "," <bound_val> "]"
+                     | "list" "[" <scalar_type> "," <bound_val> "]"
+<scalar_type>      ::= "bool"
+                     | "int" "[" <bound_val> "," <bound_val> "]"
+                     | <enum_type>
+                     | <identifier>
+<enum_type>        ::= "enum" "[" <identifier> ("," <identifier>)* "]"
+<bound_val>        ::= <signed_int> | <identifier>
+<init_expr>        ::= <signed_int> | <bool_literal> | <identifier>
+                     | <set_literal> | <list_literal>
+
+(* --- Properties Block --- *)
+<properties_block> ::= "properties:" <newline> <property_decl>+
+<property_decl>    ::= <indent> "-" <temporal_kw> "(" <bool_expr> ")" <newline>
+<temporal_kw>      ::= "always eventually" | "eventually always"
+                     | "always" | "never" | "eventually"
+
+(* --- Actions Block --- *)
+<actions_block>    ::= <action_def>+
+<action_def>       ::= <decorator>* "action" <identifier> "(" <param_list>? "):" <newline>
+                       <requires_block> <mutates_block>
+<decorator>        ::= ("@atomic" | "@fair_weak" | "@fair_strong" | "@ask_first") <newline>
+<param_list>       ::= <param_decl> ("," <param_decl>)*
+<param_decl>       ::= <identifier> ":" <scalar_type>
+<requires_block>   ::= (<indent> "require" "(" <bool_expr> ")" <newline>)*
+<mutates_block>    ::= <indent> "mutates:" <newline> (<indent2> <assignment> <newline>)+
+<assignment>       ::= <identifier> "=" "any_in" "(" <set_expr> ")"
+                     | <identifier> "=" <bool_expr>
+
+(* --- Stratified Expressions (lowest -> highest precedence) ---
+   => (right-assoc) < or < and < not < rel_op (non-chaining)
+   < (+, -, union) < (*, /, %, intersect) < unary - < primary
+*)
+<bool_expr>        ::= <bool_or> ("=>" <bool_expr>)?
+<bool_or>          ::= <bool_and> ("or" <bool_and>)*
+<bool_and>         ::= <bool_not> ("and" <bool_not>)*
+<bool_not>         ::= "not" <bool_not> | <rel_expr>
+<rel_expr>         ::= <add_expr> (<rel_op> <add_expr>)?
+<rel_op>           ::= "==" | "!=" | "<" | "<=" | ">" | ">="
+                     | "in" | "not_in" | "subseteq"
+<add_expr>         ::= <mul_expr> (("+" | "-" | "union") <mul_expr>)*
+<mul_expr>         ::= <unary_expr> (("*" | "/" | "%" | "intersect") <unary_expr>)*
+<unary_expr>       ::= "-" <unary_expr> | <primary>
+<primary>          ::= <int_literal>
+                     | <bool_literal>
+                     | <identifier>
+                     | "size" "(" <add_expr> ")"
+                     | <set_literal>
+                     | <list_literal>
+                     | "(" <bool_expr> ")"
+
+(* Dedicated bounded set expression for any_in(...) *)
+<set_expr>         ::= <set_term> (("union" | "-") <set_term>)*
+<set_term>         ::= <set_atom> ("intersect" <set_atom>)*
+<set_atom>         ::= <identifier> | <set_literal> | "(" <set_expr> ")"
+
+<set_literal>      ::= "{" "}" | "{" <add_expr> ("," <add_expr>)* "}"
+<list_literal>     ::= "[" "]" | "[" <add_expr> ("," <add_expr>)* "]"
+<bool_literal>     ::= "true" | "false"
+<signed_int>       ::= "-"? <int_literal>
+<int_literal>      ::= "0" | ["1"-"9"] (["0"-"9"])*
+<identifier>       ::= (["a"-"z"] | ["A"-"Z"]) (["a"-"z"] | ["A"-"Z"] | ["0"-"9"] | "_")*
+<indent>           ::= "  "
+<indent2>          ::= "    "
+<newline>          ::= "\n"

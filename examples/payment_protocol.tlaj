@@ -1,0 +1,47 @@
+schema:
+  constants:
+    MaxOrders: int = 3
+    MaxBalance: int = 1000
+  domains:
+    Order: enum[o1, o2, o3, o4]
+    Phase: enum[idle, active, settled]
+  vars:
+    balance: int[0, MaxBalance] = MaxBalance
+    paid: set[Order, MaxOrders] = {}
+    shipped: set[Order, MaxOrders] = {}
+    refunded: set[Order, MaxOrders] = {}
+    phase: Phase = idle
+properties:
+  - always(balance >= 0)
+  - always(shipped subseteq paid)
+  - always(shipped intersect refunded == {})
+  - always(size(paid) <= MaxOrders)
+  - always eventually(paid == shipped union refunded)
+@atomic
+action debit(order: Order, amount: int[1, MaxBalance]):
+  require(amount > 0)
+  require(order not_in paid)
+  require(size(paid) < MaxOrders)
+  require(balance >= amount)
+  mutates:
+    balance = balance - amount
+    paid = paid union {order}
+    phase = active
+@fair_strong
+action settle(order: Order):
+  require(order in paid)
+  require(order not_in shipped)
+  require(order not_in refunded)
+  mutates:
+    shipped = shipped union {order}
+    phase = settled
+@fair_weak
+action refund(order: Order, amount: int[1, MaxBalance]):
+  require(order in paid)
+  require(order not_in shipped)
+  require(order not_in refunded)
+  require(balance + amount <= MaxBalance)
+  mutates:
+    refunded = refunded union {order}
+    balance = balance + amount
+    phase = settled

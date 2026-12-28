@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tla-j"
+version = "0.1.0"
+description = "TLA-J: Protocol-level vericoding DSL, QF-SMT bounded verifier, MaxSMT MCS repair engine, and runtime Execution Control Layer (ECL) for autonomous AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Yogesh R. Kothale" }]
+keywords = ["formal-methods", "tla-plus", "smt", "z3", "ai-agents", "mcp", "vericoding", "runtime-verification"]
+dependencies = []
+
+[project.optional-dependencies]
+z3 = ["z3-solver>=4.12.0"]
+dev = ["z3-solver>=4.12.0", "pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/YRKothale/tla-j"
+Repository = "https://github.com/YRKothale/tla-j"
+Issues = "https://github.com/YRKothale/tla-j/issues"
+
+[project.scripts]
+tlaj = "tlaj.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["tlaj*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

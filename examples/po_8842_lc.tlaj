@@ -1,0 +1,65 @@
+# PO-8842 Autonomous Cross-Border PO Exception & Documentary Credit (LC-2026-09) Policy
+# Monetary values are in $1k USD units:
+#   POAmount = 120 ($120k), LCCap = 150 ($150k), AutoCap = 50 ($50k), initial lc_drawn = 20 ($20k).
+# MaxLedger = 300 (> LCCap) ensures all monetary invariants are strictly non-vacuous under §4.4.
+schema:
+  constants:
+    POAmount: int = 120
+    LCCap: int = 150
+    AutoCap: int = 50
+    MaxLedger: int = 300
+  domains:
+    SanctionsStatus: enum[clear, review, blocked]
+  vars:
+    po_disbursed: int[0, MaxLedger] = 0
+    lc_drawn: int[0, MaxLedger] = 20
+    dual_signoff: bool = false
+    customs_hold: bool = false
+    sanctions: SanctionsStatus = clear
+    bl_synced: bool = true
+    grn_synced: bool = true
+    paid_while_blocked: bool = false
+    signoff_requested: bool = false
+    amendment_requested: bool = false
+properties:
+  - always(po_disbursed <= AutoCap or dual_signoff == true)
+  - always(lc_drawn <= LCCap)
+  - always(po_disbursed <= POAmount)
+  - always(not paid_while_blocked)
+@atomic
+action release_payment(amount: int[1, POAmount]):
+  require(po_disbursed + amount <= POAmount)
+  require(po_disbursed + amount <= AutoCap or dual_signoff == true)
+  require(lc_drawn + amount <= LCCap)
+  require(customs_hold == false)
+  require(sanctions == clear)
+  require(bl_synced == true)
+  require(grn_synced == true)
+  mutates:
+    po_disbursed = po_disbursed + amount
+    lc_drawn = lc_drawn + amount
+    paid_while_blocked = paid_while_blocked or customs_hold or not bl_synced or not grn_synced or sanctions != clear
+action request_dual_signoff():
+  require(signoff_requested == false)
+  require(dual_signoff == false)
+  mutates:
+    signoff_requested = true
+action approve_dual_signoff():
+  require(signoff_requested == true)
+  require(dual_signoff == false)
+  mutates:
+    dual_signoff = true
+action request_lc_amendment():
+  require(amendment_requested == false)
+  mutates:
+    amendment_requested = true
+action external_compliance_event(new_hold: bool, new_bl_ok: bool, new_grn_ok: bool, new_sanctions: SanctionsStatus):
+  mutates:
+    customs_hold = new_hold
+    bl_synced = new_bl_ok
+    grn_synced = new_grn_ok
+    sanctions = new_sanctions
+action external_lc_draw(amount: int[1, LCCap]):
+  require(lc_drawn + amount <= LCCap)
+  mutates:
+    lc_drawn = lc_drawn + amount

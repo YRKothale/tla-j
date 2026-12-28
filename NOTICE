@@ -1,0 +1,18 @@
+TLA-J: Protocol-Level Vericoding & Execution Control Layer for AI Agents
+Copyright 2026 Yogesh R. Kothale
+
+This project is an independent research and engineering artifact inspired by
+Leslie Lamport's Temporal Logic of Actions (TLA+). It is not affiliated with,
+sponsored by, or endorsed by Microsoft Corporation, the TLA+ Foundation,
+Informal Systems, or Anthropic.
+
+Third-Party Ecosystem & Optional Backend Attributions:
+- Z3 Theorem Prover (Microsoft Research) — MIT License
+  https://github.com/Z3Prover/z3
+- Apalache Symbolic Model Checker & Informal Trace Format (ITF) — Apache License 2.0
+  https://github.com/apalache-mc/apalache
+- XGrammar (MLC AI, optional constrained decoding backend) — Apache License 2.0
+  https://github.com/mlc-ai/xgrammar
+
+Future benchmark corpus data releases (TJR-Bench) will be dual-licensed as
+Apache-2.0 for code and CC-BY-4.0 for specification datasets.
